@@ -22,7 +22,7 @@ const wl = readJson(join(dataDir, "word-lists.json"));
 const catalog = JSON.parse(readFileSync(new URL("./content/embed-catalog.json", import.meta.url), "utf8"));
 const platforms = JSON.parse(readFileSync(new URL("./content/platforms.json", import.meta.url), "utf8"));
 
-const UPDATED = "2026-10-18";
+const UPDATED = "2026-12-20";
 const URL_MCP = S.MCP_URL;
 const code = (label, c) => ({ t: "code", label, code: c });
 
@@ -79,8 +79,8 @@ const clients = S.MCP_CLIENTS;
 const pages = [];
 
 pages.push({
-  path: "/", label: "Overview", title: "Dyslexia Steps Developer Docs: Word Lists Dataset and MCP Server",
-  description: "Developer documentation for Dyslexia Steps: free English phonics and sight word lists placed by grade with sources, as CSV, JSON and an MCP server for AI assistants. Open source.",
+  path: "/", label: "Overview", title: "Dyslexia Steps Developer Docs: Word Lists and MCP Server",
+  description: "Developer docs for Dyslexia Steps: free English phonics and sight word lists by grade with sources, as CSV, JSON and an MCP server. Open source.",
   h1: "Dyslexia Steps developer docs",
   lede: `Two free, open-source building blocks from [Dyslexia Steps](${MAIN}): the word lists as data (CSV, JSON and an npm package) and an MCP server that lets AI assistants such as Claude, ChatGPT, Codex and Cursor look the lists up. ${en.length} English lists with ${nf(uniqueEn)} different words are placed from Pre-K to Grade 3, each with the source of its placement.`,
   blocks: [
@@ -107,8 +107,8 @@ pages.push({
 });
 
 pages.push({
-  path: "/quickstart", label: "Quickstart", title: "Quickstart: Connect an AI Assistant to Dyslexia Steps Word Lists in Two Minutes",
-  description: "Add the hosted MCP server to Claude, ChatGPT, Codex or Cursor, ask for word lists by grade, verify with curl, then use the dataset in code. Copy-paste commands.",
+  path: "/quickstart", label: "Quickstart", title: "Quickstart: Connect an AI Assistant to Word Lists",
+  description: "Add the hosted MCP server to Claude, ChatGPT, Codex or Cursor, ask for word lists by grade, verify with curl, then use the dataset in code.",
   h1: "Quickstart",
   lede: "Connect an AI assistant to the word lists, check it works, then use the data in code. No account and no API key are needed for any step.",
   blocks: [
@@ -132,8 +132,8 @@ pages.push({
 });
 
 pages.push({
-  path: "/mcp", label: "Overview", title: "MCP Server: Phonics and Sight Word Lists by Grade for AI Assistants",
-  description: "A free, read-only MCP server with phonics and sight word lists placed from Pre-K to Grade 3, with the source of each placement. Hosted URL or npx; open source.",
+  path: "/mcp", label: "Overview", title: "MCP Server: Phonics and Sight Word Lists by Grade",
+  description: "A free, read-only MCP server with phonics and sight word lists from Pre-K to Grade 3, with the source of each placement. Hosted URL or npx.",
   h1: "MCP server",
   lede: `A free, read-only Model Context Protocol server. It gives an AI assistant ${en.length} English word lists placed by grade with sources, and ${other.length} lists in five other languages, so a teacher can ask for "20 words with sh for a first grader" and get an answer from sourced lists. Hosted at \`${URL_MCP}\`, or run locally with \`npx -y ${S.MCP_NPM}\`.`,
   blocks: [
@@ -156,11 +156,19 @@ pages.push({
   ],
 });
 
+/** Meta sınırı (≤985 px, ≤155 karakter): özet sığmazsa kısa kuyruk. */
+const shortName = (c) => (c.id === "claude" ? "Claude.ai and Desktop" : c.id === "other" ? "Other Clients" : c.name);
+const clientDescription = (c) => {
+  const lead = `How to add the Dyslexia Steps word lists MCP server to ${c.id === "other" ? "any other client" : shortName(c)}`;
+  const full = `${lead}: ${c.summary.replace(/`/g, "")}`;
+  return full.length <= 150 ? full : `${lead}: steps, configuration and a check that it works.`;
+};
+
 for (const c of clients) {
   pages.push({
     path: `/mcp/${c.id}`, label: c.name,
-    title: `Connect ${c.name} to the Dyslexia Steps MCP Server`,
-    description: `How to add the Dyslexia Steps word lists MCP server to ${c.name}: ${c.summary.replace(/`/g, "")}`.slice(0, 200),
+    title: `${shortName(c)}: Connect the Dyslexia Steps MCP`,
+    description: clientDescription(c),
     h1: `Connect ${c.name}`,
     lede: c.summary,
     blocks: [
@@ -186,8 +194,8 @@ pages.push({
 });
 
 pages.push({
-  path: "/data", label: "Files and schema", title: "Word Lists Dataset: CSV and JSON by Grade, Schema, Examples and License",
-  description: "Download free phonics and sight word lists placed from Pre-K to Grade 3 as CSV and JSON, with the source of each placement. Columns, examples in curl, JavaScript, Python and R. CC BY 4.0.",
+  path: "/data", label: "Files and schema", title: "Word Lists Dataset by Grade: CSV, JSON and License",
+  description: "Download free phonics and sight word lists from Pre-K to Grade 3 as CSV and JSON, with the source of each placement. Columns, examples, CC BY 4.0.",
   h1: "Word lists dataset",
   lede: `Two files carry the lists shown on [word lists by grade](${MAIN}/word-lists-by-grade): ${en.length} English lists (${nf(uniqueEn)} different words) placed from Pre-K to Grade 3, and ${other.length} lists in five other languages. Free to download and reuse under CC BY 4.0. The files hold word lists only: no child's data of any kind.`,
   blocks: [
@@ -215,7 +223,7 @@ pages.push({
 const gameCounts = Object.fromEntries(Object.entries(catalog.games).map(([g, byLoc]) => [g, Object.values(byLoc).flat().length]));
 const gameLangs = Object.fromEntries(Object.entries(catalog.games).map(([g, byLoc]) => [g, Object.keys(byLoc).join(", ")]));
 pages.push({
-  path: "/embed", label: "Embed the reading games", title: "Embed Free Reading Games on Your Website: Script, Web Component and React",
+  path: "/embed", label: "Embed the reading games", title: "Embed Free Reading Games: Script, Tag or React",
   description: "Add free reading games to a school, tutoring or parenting site: script tag, web component or React; options, catalog, platform steps, credit link and privacy.",
   h1: "Embed the reading games",
   lede: `Free reading games for your own site: ${catalog.total} ready-to-embed games across ${catalog.lists} word lists in six languages. The embedded game page loads no analytics and sets no cookies. Three ways to add one: a script tag, a web component or a React component.`,
@@ -265,8 +273,8 @@ pages.push({
 });
 
 pages.push({
-  path: "/faq", label: "FAQ and troubleshooting", title: "FAQ and Troubleshooting for the Word Lists MCP Server and Dataset",
-  description: "Answers about the Dyslexia Steps MCP server and word lists dataset: accounts, grades, printing, licenses, and fixes when tools do not appear or a connector option is missing.",
+  path: "/faq", label: "FAQ and troubleshooting", title: "FAQ and Troubleshooting: Word Lists MCP and Dataset",
+  description: "Answers about the Dyslexia Steps MCP server and word lists dataset: accounts, grades, printing, licenses, and fixes when tools do not appear.",
   h1: "FAQ and troubleshooting",
   lede: "Answers to the common questions about the MCP server and the dataset, and fixes for the problems people hit most often.",
   faq: S.MCP_FAQ,
@@ -279,13 +287,14 @@ pages.push({
 });
 
 pages.push({
-  path: "/changelog", label: "Changelog", title: "Changelog: Packages and Docs",
+  path: "/changelog", label: "Changelog", title: "Changelog: Developer Packages, MCP Server and Docs",
   description: "Dated changes to the Dyslexia Steps developer packages, the hosted MCP server and these docs.",
   h1: "Changelog",
   lede: "What changed in the developer packages and these docs. Changes to the lists themselves are dated in the data files (`updated`).",
   blocks: [
+    { t: "h2", text: "Release history" },
     { t: "table", head: ["Date", "Change"], rows: [
-      [UPDATED, `First release of \`${S.MCP_NPM}\` and \`dyslexiasteps-data\` at 0.1.0; these docs; the hosted MCP server at \`${URL_MCP}\`.`],
+      ["2026-10-18", `First release of \`${S.MCP_NPM}\` and \`dyslexiasteps-data\` at 0.1.0; these docs; the hosted MCP server at \`${URL_MCP}\`.`],
       ["2026-10-17", `Word lists by grade published on dyslexiasteps.com with the CSV and JSON files (${en.length} English lists placed Pre-K to Grade 3).`],
     ] },
   ],
